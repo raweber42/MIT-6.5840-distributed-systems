@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/rpc"
 	"os"
+	"path/filepath"
 
 	"6.5840/mr/logger"
 )
@@ -41,7 +42,7 @@ func Worker(mapf func(string, string) []KeyValue,
 	// uncomment to send the Example RPC to the coordinator.
 	reply, err := AskForWork()
 	if err != nil {
-		log.Fatalf(err.Error())
+		log.Fatal(err.Error())
 	}
 	if reply.WorkType == "map" {
 		callMapFunction(mapf, reply)
@@ -97,15 +98,63 @@ func callMapFunction(mapf func(string, string) []KeyValue, reply AskForWorkReply
 	}
 
 	// TODO: Is this call neccessary?
-	doneWorkReply := DoneWorkReply{}
-	ok := call("Coordinator.DoneWork", &DoneWorkArgs{123456789, reply.Filename}, &doneWorkReply)
+	doneMappingReply := DoneMappingReply{}
+	ok := call("Coordinator.DoneMapping", &DoneMappingArgs{123456789, reply.Filename}, &doneMappingReply)
 	if !ok {
-		logger.Log.Info("Coordinator.DoneWork call failed!")
+		logger.Log.Info("Coordinator.DoneMapping call failed!")
 	}
 }
 
 func callReduceFunction(reducef func(string, []string) string, reply AskForWorkReply) {
 	// TODO: Implement me!!!
+	fmt.Println("call reduce")
+
+	// get all files PREFIXED with reply.Filename
+	pattern := filepath.Join(".", fmt.Sprint("mr-"+reply.Filename+"-*"))
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		// Handle the error (e.g., directory doesn't exist, permission issues)
+		fmt.Printf("Error finding files: %v\n", err)
+		return
+	}
+
+	if len(files) == 0 {
+		log.Fatal("No reduce files found with pattern:", pattern) // TODO: Handle more gracefully
+	}
+
+	// TODO: Go on HERE, run reduce on all files!
+	// call reduce on each intermediate file
+	// and print the result to mr-out-0.
+	// i := 0
+	// for i < len(intermediate) {
+	// 	j := i + 1
+	// 	for j < len(intermediate) && intermediate[j].Key == intermediate[i].Key {
+	// 		j++
+	// 	}
+	// 	values := []string{}
+	// 	for k := i; k < j; k++ {
+	// 		values = append(values, intermediate[k].Value)
+	// 	}
+	// 	output := reducef(intermediate[i].Key, values)
+
+	// 	// this is the correct format for each line of Reduce output.
+	// 	fmt.Fprintf(ofile, "%v %v\n", intermediate[i].Key, output)
+
+	// 	i = j
+	// }
+
+	// // Write result to file
+	// file, err := os.Open("mr-out-X") // TODO: Adjust this to be dynamic
+	// if err != nil {
+	// 	log.Fatalf("cannot open %v", reply.Filename)
+	// }
+
+	// TODO: Is this call neccessary?
+	doneReduceReply := DoneReduceReply{}
+	ok := call("Coordinator.DoneReduce", &DoneReduceArgs{123456789, reply.Filename}, &doneReduceReply)
+	if !ok {
+		logger.Log.Info("Coordinator.DoneReduce call failed!")
+	}
 }
 
 // send an RPC request to the coordinator, wait for the response.
