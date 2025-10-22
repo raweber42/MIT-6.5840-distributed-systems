@@ -29,19 +29,29 @@ type AskForWorkArgs struct {
 }
 
 type AskForWorkReply struct {
-	WorkType string
-	Filename string
+	WorkType    string
+	Filename    string
 	ReduceTasks int
 }
 
-type DoneWorkArgs struct {
+type DoneMappingArgs struct {
 	WorkerId int
 	Filename string
 }
 
-type DoneWorkReply struct {
+type DoneMappingReply struct {
 	Filename string
 }
+
+type DoneReduceArgs struct {
+	WorkerId int
+	Filename string
+}
+
+type DoneReduceReply struct {
+	Filename string
+}
+
 
 // Add your RPC definitions here.
 
